@@ -5,7 +5,7 @@
   tasks:
     - name: Include common vars
       ansible.builtin.include_vars:
-        dir: ../config/all
+        dir: ../config
         extensions:
           - 'yml'
 
