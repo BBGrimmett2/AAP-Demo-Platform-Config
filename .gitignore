@@ -6,3 +6,4 @@ collections/*
 *.pem
 *.key
 .venv/
+vault.yml
