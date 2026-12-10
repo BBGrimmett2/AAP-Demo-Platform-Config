@@ -1,3 +1,9 @@
 ---
-hub_ee_registries_all: []
+hub_ee_registries:
+  - name: Red Hat Ecosystem Catalog
+    url: https://registry.redhat.io
+    username: "{{ rh_registry_username }}"
+    password: "{{ rh_registry_password }}"
+  - name: Quay.io - Public Registry
+    url: https://quay.io
 ...

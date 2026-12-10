@@ -1,3 +1,40 @@
 ---
-hub_ee_images_all: []
+# Posted to /api/galaxy/_ui/v1/execution-environments/remotes/ by playbooks/aap_config.yml
+# registry is the registry *name* from hub_ee_registry.yml (resolved to its id at run time).
+hub_ee_image_remotes:
+  - name: ansible_product_demos
+    upstream_name: ansible-product-demos/apd-ee-27
+    registry: Quay.io - Public Registry
+    include_tags:
+      - latest
+    exclude_tags:
+      - "sha256-*"
+  - name: ansible-automation-platform-27/de-supported-rhel9
+    upstream_name: ansible-automation-platform-27/de-supported-rhel9
+    registry: Red Hat Ecosystem Catalog
+    include_tags:
+      - latest
+    exclude_tags:
+      - "sha256-*"
+  - name: ansible-automation-platform-27/ee-supported-rhel9
+    upstream_name: ansible-automation-platform-27/ee-supported-rhel9
+    registry: Red Hat Ecosystem Catalog
+    include_tags:
+      - latest
+    exclude_tags:
+      - "sha256-*"
+  - name: ansible-automation-platform-27/de-minimal-rhel9
+    upstream_name: ansible-automation-platform-27/de-minimal-rhel9
+    registry: Red Hat Ecosystem Catalog
+    include_tags:
+      - latest
+    exclude_tags:
+      - "sha256-*"
+  - name: ansible-automation-platform-27/ee-minimal-rhel9
+    upstream_name: ansible-automation-platform-27/ee-minimal-rhel9
+    registry: Red Hat Ecosystem Catalog
+    include_tags:
+      - latest
+    exclude_tags:
+      - "sha256-*"
 ...
