@@ -5,3 +5,4 @@ collections/*
 .env
 *.pem
 *.key
+.venv/
