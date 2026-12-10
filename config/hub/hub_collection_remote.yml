@@ -1,3 +1,112 @@
 ---
-hub_collection_remotes_all: []
+hub_collection_remotes:
+  - name: rh-certified
+    url: https://console.redhat.com/api/automation-hub/content/published/
+    auth_url: https://sso.redhat.com/auth/realms/redhat-external/protocol/openid-connect/token
+    token: "{{ rh_hub_token }}"
+    sync_dependencies: false
+    requirements:
+      - name: amazon.aws
+      - name: ansible.controller
+      - name: ansible.eda
+      - name: ansible.hub
+      - name: ansible.netcommon
+      - name: ansible.platform
+      - name: ansible.posix
+      - name: ansible.receptor
+      - name: ansible.scm
+      - name: ansible.snmp
+      - name: ansible.utils
+      - name: ansible.windows
+      - name: ansible.yang
+      - name: arista.avd
+      - name: arista.eos
+      - name: arubanetworks.aoscx
+      - name: azure.azcollection
+      - name: chocolatey.chocolatey
+      - name: cisco.ios
+      - name: cisco.meraki
+      - name: cisco.nxos
+      - name: cloud.common
+      - name: cloud.terraform
+      - name: datadog.dd
+      - name: dynatrace.event_driven_ansible
+      - name: dynatrace.oneagent
+      - name: f5networks.f5_bigip
+      - name: f5networks.f5_modules
+      - name: google.cloud
+      - name: hashicorp.terraform
+      - name: hashicorp.vault
+      - name: ibm.qradar
+      - name: juniper.eda
+      - name: kubernetes.core
+      - name: microsoft.ad
+      - name: microsoft.iis
+      - name: netbox.netbox
+      - name: netscaler.adc
+      - name: paloaltonetworks.panos
+      - name: redhat.ai
+      - name: redhat.eap
+      - name: redhat.insights
+      - name: redhat.insights_eda
+      - name: redhat.jbcs
+      - name: redhat.openshift
+      - name: redhat.openshift_virtualization
+      - name: redhat.rhel_idm
+      - name: redhat.rhel_system_roles
+      - name: redhat.runtimes_common
+      - name: redhat.satellite
+      - name: redhat.satellite_operations
+      - name: servicenow.itsm
+      - name: splunk.enterprise
+      - name: venafi.machine_identity
+      - name: vmware.vmware
+      - name: vmware.vmware_rest
+      - name: vyos.vyos
+  - name: validated
+    url: https://console.redhat.com/api/automation-hub/content/validated/
+    auth_url: https://sso.redhat.com/auth/realms/redhat-external/protocol/openid-connect/token
+    token: "{{ rh_hub_token }}"
+    sync_dependencies: false
+    requirements:
+      - name: cloud.aws_ops
+      - name: cloud.aws_troubleshooting
+      - name: cloud.azure_ops
+      - name: cloud.gcp_ops
+      - name: cloud.terraform_ops
+      - name: cloud.vmware_ops
+      - name: edge.microshift
+      - name: infra.aap_configuration
+      - name: infra.aap_configuration_extended
+      - name: infra.aap_utilities
+      - name: infra.ah_configuration
+      - name: infra.controller_configuration
+      - name: infra.eda_configuration
+      - name: infra.ee_utilities
+      - name: infra.leapp
+      - name: infra.lvm_snapshots
+      - name: infra.middleware_ocpv
+      - name: infra.osbuild
+      - name: infra.satellite_configuration
+      - name: infra.windows_ops
+      - name: network.acls
+      - name: network.backup
+      - name: network.base
+      - name: network.bgp
+      - name: network.interfaces
+      - name: network.ospf
+      - name: network.telemetry
+      - name: network.vpn
+  - name: community
+    url: https://galaxy.ansible.com/api/
+    requirements:
+      - name: community.aws
+      - name: community.crypto
+      - name: community.general
+      - name: community.hashi_vault
+      - name: community.postgresql
+      - name: community.vmware
+      - name: community.windows
+      - name: containers.podman
+      - name: networktocode.nautobot
 ...
