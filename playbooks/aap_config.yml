@@ -52,7 +52,7 @@
     # EE remotes: the dispatch role does not allow for reference to remote registries,
     # so call the hub UI API directly.
     #   - Registries (hub_ee_registries) must already exist
-    #   - Remotes come from hub_ee_image_remotes (config/hub/hub_ee_image.yml)
+    #   - Remotes come from hub_ee_image_remotes (config/base/hub/hub_ee_image.yml)
     #   - Registry and EE syncs are started but not waited on (check the hub task list)
     - name: Create EE remotes in automation hub
       module_defaults:

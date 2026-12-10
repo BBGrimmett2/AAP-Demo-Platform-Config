@@ -7,3 +7,4 @@ collections/*
 *.key
 .venv/
 vault.yml
+ansible-navigator.log
