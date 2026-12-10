@@ -1,0 +1,17 @@
+---
+eda_decision_environments:
+  - name: "AAP 2.7 DE Supported RHEL9"
+    description: "ansible-automation-platform-27/de-supported-rhel9:latest from private automation hub"
+    image_url: "{{ aap_hostname }}/ansible-automation-platform-27/de-supported-rhel9:latest"
+    organization: Default
+    credential: aap-pah-registry
+    pull: missing
+    state: present
+  - name: "AAP 2.7 DE Minimal RHEL9"
+    description: "ansible-automation-platform-27/de-minimal-rhel9:latest from private automation hub"
+    image_url: "{{ aap_hostname }}/ansible-automation-platform-27/de-minimal-rhel9:latest"
+    organization: Default
+    credential: aap-pah-registry
+    pull: missing
+    state: present
+...
