@@ -8,3 +8,5 @@ collections/*
 .venv/
 vault.yml
 ansible-navigator.log
+__pycache__/
+*.pyc
