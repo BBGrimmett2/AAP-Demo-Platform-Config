@@ -1,0 +1,26 @@
+---
+# Execution environments / decision environments served from the private automation hub.
+# Image path = hub repository name (hub_ee_image.yml) : tag; pulled with aap-pah-registry.
+controller_execution_environments:
+  - name: "Ansible Product Demos EE"
+    description: "ansible_product_demos:latest from private automation hub"
+    image: "{{ aap_hostname }}/ansible_product_demos:latest"
+    organization: Default
+    credential: aap-pah-registry
+    pull: missing
+    state: present
+  - name: "AAP 2.7 EE Supported RHEL9"
+    description: "ansible-automation-platform-27/ee-supported-rhel9:latest from private automation hub"
+    image: "{{ aap_hostname }}/ansible-automation-platform-27/ee-supported-rhel9:latest"
+    organization: Default
+    credential: aap-pah-registry
+    pull: missing
+    state: present
+  - name: "AAP 2.7 EE Minimal RHEL9"
+    description: "ansible-automation-platform-27/ee-minimal-rhel9:latest from private automation hub"
+    image: "{{ aap_hostname }}/ansible-automation-platform-27/ee-minimal-rhel9:latest"
+    organization: Default
+    credential: aap-pah-registry
+    pull: missing
+    state: present
+...

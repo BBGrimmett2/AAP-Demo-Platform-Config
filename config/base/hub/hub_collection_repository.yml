@@ -1,0 +1,27 @@
+---
+hub_collection_repositories:
+  - name: "rh-certified"
+    description: "Red Hat certified content repository"
+    distribution:
+      name: "rh-certified"
+      state: present
+    remote: rh-certified
+    update: false
+    wait: false
+  - name: "validated"
+    description: "Validated collections"
+    distribution:
+      name: "validated"
+      state: present
+    remote: validated
+    update: false
+    wait: false
+  - name: "community"
+    description: "Community content repository"
+    distribution:
+      name: "community"
+      state: present
+    remote: community
+    update: false
+    wait: false
+...
