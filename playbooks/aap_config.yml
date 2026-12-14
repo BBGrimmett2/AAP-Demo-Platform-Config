@@ -1,23 +1,137 @@
 ---
 - name: Playbook to configure ansible controller post installation
-  hosts: all
+  hosts: localhost
   connection: local
   tasks:
     - name: Include common vars
       ansible.builtin.include_vars:
-        dir: ../config/all
+        dir: ../config
         extensions:
           - 'yml'
 
-    - name: Include env vars
+    - name: Include secrets
       ansible.builtin.include_vars:
-        dir: "../config/{{ env }}"
-        extensions:
-          - 'yml'
+        file: ../vault.yml
+
+    - name: Check required secrets are set
+      ansible.builtin.assert:
+        that:
+          - item | length > 0
+        fail_msg: "A required secret is empty in vault.yml (check the matching environment variable)"
+        quiet: true
+      loop:
+        - "{{ aap_username | default('') }}"
+        - "{{ aap_password | default('') }}"
+        - "{{ rh_hub_token | default('') }}"
+        - "{{ rh_registry_username | default('') }}"
+        - "{{ rh_registry_password | default('') }}"
+      no_log: true
+
+    # ------------------------------------------------------------------------------
+    # Dispatcher role list
+    # ------------------------------------------------------------------------------
+    # Load the dispatch role's defaults (public) so the role list can be filtered.
+    - name: Load dispatch role defaults
+      ansible.builtin.include_role:
+        name: infra.aap_configuration.dispatch
+        tasks_from: include_wildcard_vars
+        public: true
+
+    # Roles are skipped when:
+    #   - hub_collection_repository_sync: syncs are slow, so collection repositories are
+    #     created but not synced here; trigger syncs from the automation hub UI/API
+    #   - controller_applications: calls ansible.controller.application, which is
+    #     gone in ansible.controller 4.8+ (gateway_applications covers it)
+    - name: Build dispatcher role list with only roles that have data
+      ansible.builtin.set_fact:
+        _dispatcher_roles_with_data: "{{ _dispatcher_roles_with_data | default([]) + [item] }}"
+      loop: "{{ aap_configuration_dispatcher_roles }}"
+      when:
+        - item.role not in ['controller_applications', 'hub_collection_repository_sync']
+        - (lookup('ansible.builtin.vars', item.var, default=[]) or []) | length > 0
+
+    - name: Use filtered dispatcher role list
+      ansible.builtin.set_fact:
+        aap_configuration_dispatcher_roles: "{{ _dispatcher_roles_with_data | default([]) }}"
 
     - name: Call dispatch role
       ansible.builtin.include_role:
         name: infra.aap_configuration.dispatch
       vars:
         dispatch_include_wildcard_vars: true
+
+    # ------------------------------------------------------------------------------
+    # Configuration as Code workarounds
+    # ------------------------------------------------------------------------------
+    # EE remotes: the dispatch role does not allow for reference to remote registries,
+    # so call the hub UI API directly.
+    #   - Registries (hub_ee_registries) must already exist
+    #   - Remotes come from hub_ee_image_remotes (config/base/hub/hub_ee_image.yml)
+    #   - Registry and EE syncs are started only for newly created remotes and not waited on (check the hub task list)
+    - name: Create EE remotes in automation hub
+      module_defaults:
+        ansible.builtin.uri:
+          url_username: "{{ aap_username }}"
+          url_password: "{{ aap_password }}"
+          force_basic_auth: true
+          validate_certs: "{{ aap_validate_certs | default(true) | bool }}"
+      when: hub_ee_image_remotes | default([]) | length > 0
+      block:
+        - name: Get EE registry ids
+          ansible.builtin.uri:
+            url: "https://{{ aap_hostname }}/api/galaxy/_ui/v1/execution-environments/registries/?limit=1000"
+            return_content: true
+          register: _hub_registries
+
+        - name: Create EE/DE Images in automation hub
+          ansible.builtin.uri:
+            url: "https://{{ aap_hostname }}/api/galaxy/_ui/v1/execution-environments/remotes/"
+            method: POST
+            body_format: json
+            body:
+              name: "{{ item.name }}"
+              upstream_name: "{{ item.upstream_name }}"
+              registry: "{{ _hub_registry_ids[item.registry] }}"
+              include_tags: "{{ item.include_tags | default([]) }}"
+              exclude_tags: "{{ item.exclude_tags | default([]) }}"
+            status_code: [201, 400]
+          register: _hub_remote
+          changed_when: _hub_remote.status == 201
+          # A 400 only counts as "already exists" when every error is a unique-name violation
+          failed_when: >-
+            _hub_remote.status == 400 and (
+              (_hub_remote.json.errors | default([])) | length == 0 or
+              (_hub_remote.json.errors | selectattr('code', 'ne', 'unique') | list | length > 0)
+            )
+          loop: "{{ hub_ee_image_remotes }}"
+          loop_control:
+            label: "{{ item.name }}"
+          vars:
+            _hub_registry_ids: "{{ dict(_hub_registries.json.data | map(attribute='name') | zip(_hub_registries.json.data | map(attribute='id'))) }}"
+
+        - name: Start sync of registries used by the EE remotes
+          ansible.builtin.uri:
+            url: "https://{{ aap_hostname }}/api/galaxy/_ui/v1/execution-environments/registries/{{ _hub_registry_ids[item] }}/sync/"
+            method: POST
+            body_format: json
+            body: {}
+            status_code: [200, 201, 202]
+          register: _hub_registry_sync
+          changed_when: true
+          loop: "{{ _hub_remote.results | selectattr('changed') | map(attribute='item') | map(attribute='registry') | unique | list }}"
+          vars:
+            _hub_registry_ids: "{{ dict(_hub_registries.json.data | map(attribute='name') | zip(_hub_registries.json.data | map(attribute='id'))) }}"
+
+        - name: Start sync of each EE repository
+          ansible.builtin.uri:
+            url: "https://{{ aap_hostname }}/api/galaxy/v3/plugin/execution-environments/repositories/{{ item.name | regex_replace('/', '%2F') }}/_content/sync/"
+            method: POST
+            body_format: json
+            body: {}
+            status_code: 202
+          register: _hub_ee_sync
+          changed_when: true
+          loop: "{{ _hub_remote.results | selectattr('changed') | map(attribute='item') | list }}"
+          loop_control:
+            label: "{{ item.name }}"
 ...
