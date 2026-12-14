@@ -1,6 +1,6 @@
 ---
 - name: Playbook to configure ansible controller post installation
-  hosts: all
+  hosts: localhost
   connection: local
   tasks:
     - name: Include common vars
@@ -13,6 +13,20 @@
       ansible.builtin.include_vars:
         file: ../vault.yml
 
+    - name: Check required secrets are set
+      ansible.builtin.assert:
+        that:
+          - item | length > 0
+        fail_msg: "A required secret is empty in vault.yml (check the matching environment variable)"
+        quiet: true
+      loop:
+        - "{{ aap_username | default('') }}"
+        - "{{ aap_password | default('') }}"
+        - "{{ rh_hub_token | default('') }}"
+        - "{{ rh_registry_username | default('') }}"
+        - "{{ rh_registry_password | default('') }}"
+      no_log: true
+
     # ------------------------------------------------------------------------------
     # Dispatcher role list
     # ------------------------------------------------------------------------------
@@ -24,8 +38,8 @@
         public: true
 
     # Roles are skipped when:
-    #   - hub_collection_repository_sync: syncs are slow, run them manually with
-    #     playbooks/sync_collections.yml
+    #   - hub_collection_repository_sync: syncs are slow, so collection repositories are
+    #     created but not synced here; trigger syncs from the automation hub UI/API
     #   - controller_applications: calls ansible.controller.application, which is
     #     gone in ansible.controller 4.8+ (gateway_applications covers it)
     - name: Build dispatcher role list with only roles that have data
@@ -53,7 +67,7 @@
     # so call the hub UI API directly.
     #   - Registries (hub_ee_registries) must already exist
     #   - Remotes come from hub_ee_image_remotes (config/base/hub/hub_ee_image.yml)
-    #   - Registry and EE syncs are started but not waited on (check the hub task list)
+    #   - Registry and EE syncs are started only for newly created remotes and not waited on (check the hub task list)
     - name: Create EE remotes in automation hub
       module_defaults:
         ansible.builtin.uri:
@@ -104,7 +118,7 @@
             status_code: [200, 201, 202]
           register: _hub_registry_sync
           changed_when: true
-          loop: "{{ hub_ee_image_remotes | map(attribute='registry') | unique | list }}"
+          loop: "{{ _hub_remote.results | selectattr('changed') | map(attribute='item') | map(attribute='registry') | unique | list }}"
           vars:
             _hub_registry_ids: "{{ dict(_hub_registries.json.data | map(attribute='name') | zip(_hub_registries.json.data | map(attribute='id'))) }}"
 
@@ -117,7 +131,7 @@
             status_code: 202
           register: _hub_ee_sync
           changed_when: true
-          loop: "{{ hub_ee_image_remotes }}"
+          loop: "{{ _hub_remote.results | selectattr('changed') | map(attribute='item') | list }}"
           loop_control:
             label: "{{ item.name }}"
 ...

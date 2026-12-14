@@ -1,14 +1,10 @@
 ---
-# Rendered by scripts/generate_vault.sh from environment variables. Do not commit vault.yml.
+# Rendered from environment variables (e.g. with ansible.builtin.template). Do not commit vault.yml.
 # to_json quotes every value so special characters in secrets are safe.
 
 # Platform admin (aap_hostname is not secret; pass it with -e)
 aap_username: {{ lookup('env', 'AAP_USERNAME') | to_json }}
 aap_password: {{ lookup('env', 'AAP_PASSWORD') | to_json }}
-
-# Automation hub API token + the user it belongs to (controller_credentials.yml)
-hub_token: {{ lookup('env', 'HUB_TOKEN') | to_json }}
-hub_token_username: {{ lookup('env', 'HUB_TOKEN_USERNAME') | default(lookup('env', 'AAP_USERNAME'), true) | to_json }}
 
 # console.redhat.com offline token for the rh-certified and validated remotes
 rh_hub_token: {{ lookup('env', 'RH_HUB_TOKEN') | to_json }}

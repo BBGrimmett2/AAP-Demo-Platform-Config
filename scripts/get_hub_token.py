@@ -107,7 +107,8 @@ def get_offline_token(username, password):
 
     frag = urllib.parse.parse_qs(urllib.parse.urlsplit(url).fragment)
     if frag.get("state", [None])[0] != state or "code" not in frag:
-        raise RuntimeError(f"Bad authorization response: {frag}")
+        raise RuntimeError(f"Bad authorization response (keys: {sorted(frag)}; "
+                           f"error: {frag.get('error_description', frag.get('error', ['n/a']))[0]})")
 
     _, resp = fetch(f"{REALM}/token", {
         "grant_type": "authorization_code",
@@ -147,6 +148,9 @@ def main():
         print(WARNING, file=sys.stderr)
         if _prompt("Continue? [y/N]: ").strip().lower() not in ("y", "yes"):
             sys.exit("Aborted.")
+
+    if args.password_stdin and not args.username:
+        sys.exit("--password-stdin needs a username via -u or $RH_USERNAME.")
 
     try:
         username = args.username or _prompt("Red Hat username: ")
