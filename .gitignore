@@ -5,3 +5,8 @@ collections/*
 .env
 *.pem
 *.key
+.venv/
+vault.yml
+ansible-navigator.log
+__pycache__/
+*.pyc

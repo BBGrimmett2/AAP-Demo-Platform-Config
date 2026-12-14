@@ -1,0 +1,15 @@
+---
+# Rendered from environment variables (e.g. with ansible.builtin.template). Do not commit vault.yml.
+# to_json quotes every value so special characters in secrets are safe.
+
+# Platform admin (aap_hostname is not secret; pass it with -e)
+aap_username: {{ lookup('env', 'AAP_USERNAME') | to_json }}
+aap_password: {{ lookup('env', 'AAP_PASSWORD') | to_json }}
+
+# console.redhat.com offline token for the rh-certified and validated remotes
+rh_hub_token: {{ lookup('env', 'RH_HUB_TOKEN') | to_json }}
+
+# registry.redhat.io service account for the EE registry (hub_ee_registry.yml)
+rh_registry_username: {{ lookup('env', 'RH_REGISTRY_USERNAME') | to_json }}
+rh_registry_password: {{ lookup('env', 'RH_REGISTRY_PASSWORD') | to_json }}
+...
